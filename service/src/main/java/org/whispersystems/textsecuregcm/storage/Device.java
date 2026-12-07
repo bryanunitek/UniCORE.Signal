@@ -5,6 +5,7 @@
 package org.whispersystems.textsecuregcm.storage;
 
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -13,11 +14,8 @@ import com.google.common.annotations.VisibleForTesting;
 import java.time.Duration;
 import java.util.Collections;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import org.whispersystems.textsecuregcm.auth.SaltedTokenHash;
 import org.whispersystems.textsecuregcm.util.ByteArrayAdapter;
@@ -29,8 +27,6 @@ public class Device {
   public static final byte PRIMARY_ID = 1;
   public static final byte MAXIMUM_DEVICE_ID = Byte.MAX_VALUE;
   public static final int MAX_REGISTRATION_ID = 0x3FFF;
-  public static final List<Byte> ALL_POSSIBLE_DEVICE_IDS = IntStream.range(Device.PRIMARY_ID, MAXIMUM_DEVICE_ID).boxed()
-      .map(Integer::byteValue).collect(Collectors.toList());
 
   private static final long ALLOWED_LINKED_IDLE_MILLIS = Duration.ofDays(45).toMillis();
   private static final long ALLOWED_PRIMARY_IDLE_MILLIS = Duration.ofDays(180).toMillis();
@@ -78,6 +74,7 @@ public class Device {
   private long lastSeen;
 
   @JsonProperty
+  @JsonInclude(JsonInclude.Include.NON_DEFAULT)
   private long created;
 
   @JsonProperty
@@ -108,12 +105,8 @@ public class Device {
     return lastSeen;
   }
 
-  public void setCreated(long created) {
-    this.created = created;
-  }
-
-  public long getCreated() {
-    return this.created;
+  public void clearCreated() {
+    this.created = 0;
   }
 
   public void setCreatedAtCiphertext(byte[] createdAtCiphertext) {
